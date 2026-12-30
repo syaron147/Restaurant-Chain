@@ -1,0 +1,44 @@
+
+ // use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  BRANCH_ADMIN
+  STAFF
+  CUSTOMER
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(CUSTOMER)
+
+  branchId     Int?
+  branch       Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  isActive     Boolean  @default(true)
+
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Branch {
+  id        Int      @id @default(autoincrement())
+  name      String
+  location  String
+  address   String?
+  phone     String?
+  isActive  Boolean  @default(true)
+
+  users     User[]
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
